@@ -68,7 +68,17 @@ export default class CJSImportTransformer extends Transformer {
       return this.processImportEquals();
     }
     if (this.tokens.matches1(tt._import)) {
-      this.processImport();
+      if (
+        this.tokens.matches4(tt._import, tt.name, tt.name, tt.eq) &&
+        this.tokens.matchesContextualAtIndex(
+          this.tokens.currentIndex() + 1,
+          ContextualKeyword._type,
+        )
+      ) {
+        elideImportEquals(this.tokens, true);
+      } else {
+        this.processImport();
+      }
       return true;
     }
     if (this.tokens.matches2(tt._export, tt.eq)) {

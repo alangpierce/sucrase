@@ -58,11 +58,7 @@ export default class ESMImportTransformer extends Transformer {
       this.tokens.matchesContextualAtIndex(this.tokens.currentIndex() + 1, ContextualKeyword._type)
     ) {
       // import type T = require('T')
-      this.tokens.removeInitialToken();
-      // This construct is always exactly 8 tokens long, so remove the 7 remaining tokens.
-      for (let i = 0; i < 7; i++) {
-        this.tokens.removeToken();
-      }
+      elideImportEquals(this.tokens, true);
       return true;
     }
     if (this.tokens.matches2(tt._export, tt.eq)) {

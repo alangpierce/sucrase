@@ -2819,13 +2819,41 @@ describe("typescript transform", () => {
   });
 
   it("handles import type =", () => {
-    assertTypeScriptESMResult(
+    assertTypeScriptImportResult(
       `
       import type A = require("A");
+      const answer = 42;
     `,
-      `
+      {
+        expectedCJSResult: `"use strict";
       ;
+      const answer = 42;
     `,
+        expectedESMResult: `
+      ;
+      const answer = 42;
+    `,
+      },
+    );
+  });
+
+  it("elides import type = even with keepUnusedImports", () => {
+    assertTypeScriptImportResult(
+      `
+      import type A = require("A");
+      import B = require("B");
+    `,
+      {
+        expectedCJSResult: `"use strict";
+      ;
+      const B = require("B");
+    `,
+        expectedESMResult: `
+      ;
+      const B = require("B");
+    `,
+        options: {keepUnusedImports: true},
+      },
     );
   });
 
@@ -2837,6 +2865,22 @@ describe("typescript transform", () => {
       `
       ;
     `,
+    );
+    assertTypeScriptImportResult(
+      `
+      import type = require("A");
+      console.log(type);
+    `,
+      {
+        expectedCJSResult: `"use strict";
+      const type = require("A");
+      console.log(type);
+    `,
+        expectedESMResult: `
+      const type = require("A");
+      console.log(type);
+    `,
+      },
     );
   });
 

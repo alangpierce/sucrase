@@ -1,9 +1,13 @@
 import {TokenType as tt} from "../parser/tokenizer/types";
 import type TokenProcessor from "../TokenProcessor";
 
-export default function elideImportEquals(tokens: TokenProcessor): void {
+export default function elideImportEquals(tokens: TokenProcessor, hasTypeKeyword = false): void {
   // import
   tokens.removeInitialToken();
+  if (hasTypeKeyword) {
+    // type
+    tokens.removeToken();
+  }
   // name
   tokens.removeToken();
   // =

@@ -572,6 +572,29 @@ describe("typescript transform", () => {
     );
   });
 
+  it("does not add reverse mappings for string enum members defined by expressions", () => {
+    assertTypeScriptResult(
+      `
+      enum Foo {
+        A = "eh",
+        B = A,
+        C = "sea" + "saw",
+        D = \`dee\`,
+        E = B + \`\${C}\`,
+      }
+    `,
+      `"use strict";
+      var Foo; (function (Foo) {
+        const A = "eh"; Foo["A"] = A;
+        const B = A; Foo["B"] = B;
+        const C = "sea" + "saw"; Foo["C"] = C;
+        const D = \`dee\`; Foo["D"] = D;
+        const E = B + \`\${C}\`; Foo["E"] = E;
+      })(Foo || (Foo = {}));
+    `,
+    );
+  });
+
   it("handles complex enum cases", () => {
     assertTypeScriptResult(
       `

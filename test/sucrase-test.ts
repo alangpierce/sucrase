@@ -296,6 +296,18 @@ describe("sucrase", () => {
     );
   });
 
+  it("allows yield without an operand before expression delimiters", () => {
+    const code = `
+      function* gen() {
+        f(yield);
+        [yield];
+        ({a: yield, b: 2});
+        return flag ? yield : 0;
+      }
+    `;
+    assertResult(code, code, {transforms: []});
+  });
+
   it("removes numeric separators from number literals", () => {
     assertResult(
       `

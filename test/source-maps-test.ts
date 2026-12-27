@@ -1,5 +1,6 @@
 import {
   eachMapping,
+  originalPositionFor,
   TraceMap,
   type SourceMapInput,
   type EachMapping,
@@ -9,6 +10,25 @@ import * as assert from "assert";
 import {transform} from "../src";
 
 describe("source maps", () => {
+  it("preserves column mappings after moving a JSX key to the end of the call", () => {
+    const source = "const el = <li key={1}>{x}</li>;\nconst total = a + b;";
+    const {code, sourceMap} = transform(source, {
+      transforms: ["jsx"],
+      jsxRuntime: "automatic",
+      production: true,
+      filePath: "input.jsx",
+      sourceMapOptions: {compiledFilename: "output.js"},
+    });
+    const map = new TraceMap(sourceMap as SourceMapInput);
+    const end = originalPositionFor(map, {line: 1, column: code.indexOf(";\n")});
+    assert.equal(end.column, source.indexOf(";\n"));
+    for (const column of [0, 6, 12, 14, 16, 18, 19]) {
+      const original = originalPositionFor(map, {line: 2, column});
+      assert.equal(original.line, 2);
+      assert.equal(original.column, column);
+    }
+  });
+
   it("generates a detailed line-based source map", () => {
     const source = `\
       import a from "./a";

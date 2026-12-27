@@ -58,6 +58,9 @@ export default class TokenProcessor {
   dangerouslyGetAndRemoveCodeSinceSnapshot(snapshot: TokenProcessorSnapshot): string {
     const result = this.resultCode.slice(snapshot.resultCode.length);
     this.resultCode = snapshot.resultCode;
+    // The token index doesn't rewind, so these discarded offsets won't be overwritten.
+    // Leaving them in place can put the next mapping behind the source map cursor.
+    this.resultMappings.fill(undefined, snapshot.tokenIndex, this.tokenIndex);
     return result;
   }
 

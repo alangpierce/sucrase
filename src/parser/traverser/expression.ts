@@ -1005,10 +1005,19 @@ function parseAwait(): void {
 // Parses yield expression inside generator.
 function parseYield(): void {
   next();
-  if (!match(tt.semi) && !canInsertSemicolon()) {
-    eat(tt.star);
-    parseMaybeAssign();
+  // A bare yield can end an assignment expression inside a larger expression.
+  if (
+    match(tt.semi) ||
+    match(tt.parenR) ||
+    match(tt.bracketR) ||
+    match(tt.comma) ||
+    match(tt.colon) ||
+    canInsertSemicolon()
+  ) {
+    return;
   }
+  eat(tt.star);
+  parseMaybeAssign();
 }
 
 // https://github.com/tc39/proposal-js-module-blocks

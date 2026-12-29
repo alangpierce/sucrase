@@ -538,6 +538,13 @@ describe("type transforms", () => {
     );
   });
 
+  it("returns a multiline generic arrow with an explicit return type", () => {
+    assertTypeScriptAndFlowExpectations(
+      "function make() { return <\nT,\n>(x: T): T => x; } setOutput(make()(42));",
+      {expectedOutput: 42},
+    );
+  });
+
   it("preserves an existing line break after return before a generic arrow", () => {
     assertTypeScriptAndFlowExpectations(
       "function make() { return\n<\nT\n>(x: T) => x; } setOutput(typeof make());",

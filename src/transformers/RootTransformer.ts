@@ -428,6 +428,11 @@ export default class RootTransformer {
     if (this.tokens.matches1AtIndex(nextNonTypeIndex, tt.parenL)) {
       if (isReturn) {
         const paren = this.tokens.tokens[nextNonTypeIndex];
+        // Only arrow parameters open a new scope. In a type assertion like <T>(obj)?.x,
+        // moving the parenthesis would put it outside the optional chain helper.
+        if (paren.scopeDepth !== nextToken.scopeDepth + 1) {
+          return false;
+        }
         if (!/[\r\n\u2028\u2029]/.test(this.tokens.code.slice(nextToken.end, paren.start))) {
           return false;
         }

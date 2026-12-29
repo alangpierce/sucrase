@@ -10,7 +10,7 @@ import {
   NULLISH_COALESCE_PREFIX,
   OPTIONAL_CHAIN_PREFIX,
 } from "./prefixes";
-import {assertResult, devProps} from "./util";
+import {assertOutput, assertResult, devProps} from "./util";
 
 function assertTypeScriptResult(
   code: string,
@@ -1017,6 +1017,15 @@ describe("typescript transform", () => {
     `,
       {transforms: ["typescript", "imports"]},
     );
+  });
+
+  it("keeps a returned type assertion's parentheses inside the optional chain", () => {
+    assertOutput("function make() { return <any>\n({x: 42})?.x ?? 2; } setOutput(make());", 42, {
+      transforms: ["typescript"],
+    });
+    assertOutput("function make() { return <any>\n(x => x)?.(42) ?? 2; } setOutput(make());", 42, {
+      transforms: ["typescript"],
+    });
   });
 
   it("properly handles new declarations within interfaces", () => {

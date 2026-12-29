@@ -442,7 +442,8 @@ export default class RootTransformer {
         this.tokens.removeToken();
       }
       if (isReturn) {
-        this.tokens.removeInitialToken();
+        // Keep the first parameter's source mapping distinct from the erased type tokens.
+        this.tokens.replaceToken(" ");
       } else {
         this.tokens.removeToken();
       }

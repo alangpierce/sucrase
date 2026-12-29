@@ -521,6 +521,30 @@ describe("type transforms", () => {
     );
   });
 
+  it("returns an arrow function with multiline type parameters", () => {
+    const code = "function make() { return <\nT,\n>(x: T) => x; } setOutput(make()(42));";
+    const expectedResult = "function make() { return (\n\nx) => x; } setOutput(make()(42));";
+    assertExpectations(code, {expectedResult, expectedOutput: 42}, {transforms: ["typescript"]});
+    assertTypeScriptAndFlowExpectations(code, {
+      expectedResult: `"use strict";${expectedResult}`,
+      expectedOutput: 42,
+    });
+  });
+
+  it("preserves comments and CRLF around returned type parameters", () => {
+    assertTypeScriptAndFlowResult(
+      "function make() { return /*a*/ <\r\nT\r\n> /*b*/ (x: T) => x; }",
+      '"use strict";function make() { return /*a*/ (\r\n\r\n /*b*/ x) => x; }',
+    );
+  });
+
+  it("preserves an existing line break after return before a generic arrow", () => {
+    assertTypeScriptAndFlowExpectations(
+      "function make() { return\n<\nT\n>(x: T) => x; } setOutput(typeof make());",
+      {expectedOutput: "undefined"},
+    );
+  });
+
   it("allows keywords as identifiers in a type context", () => {
     assertTypeScriptAndFlowResult(
       `

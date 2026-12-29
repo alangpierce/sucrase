@@ -394,24 +394,29 @@ export default class RootTransformer {
   }
 
   /**
-   * An async arrow function might be of the form:
+   * A generic arrow function might be of the form:
    *
    * async <
    *   T
    * >() => {}
    *
-   * in which case, removing the type parameters will cause a syntax error. Detect this case and
-   * move the open-paren earlier.
+   * Removing the type parameters can leave a line break after async (a syntax error) or return
+   * (automatic semicolon insertion). Move the open-paren before those line breaks.
    */
-  processPossibleAsyncArrowWithTypeParams(): boolean {
+  processPossibleArrowWithTypeParams(): boolean {
+    const isReturn = this.tokens.matches1(tt._return);
     if (
+      !isReturn &&
       !this.tokens.matchesContextual(ContextualKeyword._async) &&
       !this.tokens.matches1(tt._async)
     ) {
       return false;
     }
     const nextToken = this.tokens.tokenAtRelativeIndex(1);
-    if (nextToken.type !== tt.lessThan || !nextToken.isType) {
+    if (
+      !nextToken.isType ||
+      (nextToken.type !== tt.lessThan && nextToken.type !== tt.typeParameterStart)
+    ) {
       return false;
     }
 
@@ -421,12 +426,26 @@ export default class RootTransformer {
       nextNonTypeIndex++;
     }
     if (this.tokens.matches1AtIndex(nextNonTypeIndex, tt.parenL)) {
-      this.tokens.replaceToken("async (");
-      this.tokens.removeInitialToken();
+      if (isReturn) {
+        const paren = this.tokens.tokens[nextNonTypeIndex];
+        if (!/[\r\n\u2028\u2029]/.test(this.tokens.code.slice(nextToken.end, paren.start))) {
+          return false;
+        }
+        // Keep comments and any existing line break between return and the type parameters.
+        this.tokens.copyToken();
+        this.tokens.replaceToken("(");
+      } else {
+        this.tokens.replaceToken("async (");
+        this.tokens.removeInitialToken();
+      }
       while (this.tokens.currentIndex() < nextNonTypeIndex) {
         this.tokens.removeToken();
       }
-      this.tokens.removeToken();
+      if (isReturn) {
+        this.tokens.removeInitialToken();
+      } else {
+        this.tokens.removeToken();
+      }
       // We ate a ( token, so we need to process the tokens in between and then the ) token so that
       // we remain balanced.
       this.processBalancedCode();

@@ -16,7 +16,7 @@ export default class FlowTransformer extends Transformer {
   process(): boolean {
     if (
       this.rootTransformer.processPossibleArrowParamEnd() ||
-      this.rootTransformer.processPossibleAsyncArrowWithTypeParams() ||
+      this.rootTransformer.processPossibleArrowWithTypeParams() ||
       this.rootTransformer.processPossibleTypeRange()
     ) {
       return true;

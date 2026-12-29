@@ -1,5 +1,6 @@
 import {
   eachMapping,
+  originalPositionFor,
   TraceMap,
   type SourceMapInput,
   type EachMapping,
@@ -9,6 +10,20 @@ import * as assert from "assert";
 import {transform} from "../src";
 
 describe("source maps", () => {
+  it("maps the first parameter of a returned generic arrow to its original column", () => {
+    const source = "function make() { return <\nT,\n>(x: T) => x; }";
+    const {code, sourceMap} = transform(source, {
+      transforms: ["typescript"],
+      sourceMapOptions: {compiledFilename: "test.js"},
+      filePath: "test.ts",
+    });
+    const traceMap = new TraceMap(sourceMap as SourceMapInput);
+    const column = code.split("\n")[2].indexOf("x");
+    const original = originalPositionFor(traceMap, {line: 3, column});
+    assert.equal(original.line, 3);
+    assert.equal(original.column, 2);
+  });
+
   it("generates a detailed line-based source map", () => {
     const source = `\
       import a from "./a";

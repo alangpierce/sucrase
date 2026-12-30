@@ -390,6 +390,12 @@ export function baseParseSubscript(
 export function atPossibleAsync(): boolean {
   // This was made less strict than the original version to avoid passing around nodes, but it
   // should be safe to have rare false positives here.
+  // A method or property named "async" (like `file.async(...)` or `file?.async(...)`) is never
+  // the start of an async arrow function.
+  const prevToken = state.tokens[state.tokens.length - 2];
+  if (prevToken && (prevToken.type === tt.dot || prevToken.type === tt.questionDot)) {
+    return false;
+  }
   return (
     state.tokens[state.tokens.length - 1].contextualKeyword === ContextualKeyword._async &&
     !canInsertSemicolon()
@@ -413,7 +419,7 @@ export function parseCallExpressionArguments(): void {
 }
 
 function shouldParseAsyncArrow(): boolean {
-  return match(tt.colon) || match(tt.arrow);
+  return match(tt.arrow) || ((isTypeScriptEnabled || isFlowEnabled) && match(tt.colon));
 }
 
 function parseAsyncArrowFromCallExpression(startTokenIndex: number): void {

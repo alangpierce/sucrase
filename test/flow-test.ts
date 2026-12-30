@@ -1,7 +1,7 @@
 import {throws} from "assert";
 
 import {transform, type Options} from "../src";
-import {ESMODULE_PREFIX, IMPORT_DEFAULT_PREFIX} from "./prefixes";
+import {ESMODULE_PREFIX, IMPORT_DEFAULT_PREFIX, OPTIONAL_CHAIN_PREFIX} from "./prefixes";
 import {assertResult} from "./util";
 
 function assertFlowResult(
@@ -779,6 +779,30 @@ describe("transform flow", () => {
     `,
       `"use strict";
       
+    `,
+    );
+  });
+
+  it("handles a method named async in a ternary", () => {
+    assertFlowResult(
+      `
+      x ? file.async("string") : null;
+      x ? file?.async("string") : null;
+    `,
+      `"use strict";${OPTIONAL_CHAIN_PREFIX}
+      x ? file.async("string") : null;
+      x ? _optionalChain([file, 'optionalAccess', _ => _.async, 'call', _2 => _2("string")]) : null;
+    `,
+    );
+  });
+
+  it("still handles async arrow functions with a return type", () => {
+    assertFlowResult(
+      `
+      const foo = async (x): Promise<number> => x;
+    `,
+      `"use strict";
+      const foo = async (x) => x;
     `,
     );
   });

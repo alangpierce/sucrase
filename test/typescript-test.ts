@@ -3958,4 +3958,28 @@ describe("typescript transform", () => {
       },
     );
   });
+
+  it("handles a method named async in a ternary", () => {
+    assertTypeScriptResult(
+      `
+      x ? file.async("string") : null;
+      x ? file?.async("string") : null;
+    `,
+      `"use strict";${OPTIONAL_CHAIN_PREFIX}
+      x ? file.async("string") : null;
+      x ? _optionalChain([file, 'optionalAccess', _ => _.async, 'call', _2 => _2("string")]) : null;
+    `,
+    );
+  });
+
+  it("still handles async arrow functions with a return type", () => {
+    assertTypeScriptResult(
+      `
+      const foo = async (x): Promise<number> => x;
+    `,
+      `"use strict";
+      const foo = async (x) => x;
+    `,
+    );
+  });
 });

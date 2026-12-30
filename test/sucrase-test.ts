@@ -1830,4 +1830,28 @@ describe("sucrase", () => {
       {transforms: []},
     );
   });
+
+  it("handles a method named async in a ternary", () => {
+    assertResult(
+      `
+      x ? file.async("string") : null;
+    `,
+      `
+      x ? file.async("string") : null;
+    `,
+      {transforms: []},
+    );
+  });
+
+  it("handles a call to a function named async in a ternary", () => {
+    assertResult(
+      `
+      x ? async(y) : null;
+    `,
+      `
+      x ? async(y) : null;
+    `,
+      {transforms: []},
+    );
+  });
 });
